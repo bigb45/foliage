@@ -8,10 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -80,33 +84,47 @@ fun BlogScreen(modifier: Modifier = Modifier, blog: Blog, onBackPressed: () -> U
             })
         }) { internalPadding ->
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(internalPadding)
+                .padding(horizontal = 16.dp)
         ) {
 
-           Row(
-               horizontalArrangement = Arrangement.SpaceBetween
-           ){
-               Text(blog.subtitle,        style = TextStyle(
-                   fontSize = 20.sp,
-                   fontWeight = FontWeight.Bold,
-               ),)
-               if(blog.isPinned) {
-                   Icon(Icons.Rounded., "public")
-               }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    blog.subtitle,
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ){
+                    if (blog.isPublic) {
+                        Icon(Icons.Default.Public, "public")
+                    }
+                    if (blog.isPinned) {
+                        Icon(Icons.Default.PushPin, "pinned")
+                    }
+                }
 
-           }
+            }
             Text(blog.content)
         }
     }
 }
 
+
+
 @RequiresApi(O)
 @Serializable
-data class Blog (
+data class Blog(
     val title: String = "default",
     val subtitle: String = "default",
     @Serializable(with = LocalDateTimeSerializer::class)
@@ -123,7 +141,8 @@ data class Blog (
 object LocalDateTimeSerializer : KSerializer<LocalDateTime> {
     val formatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME
 
-    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("LocalDateTime", PrimitiveKind.STRING)
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("LocalDateTime", PrimitiveKind.STRING)
 
     override fun serialize(encoder: Encoder, value: LocalDateTime) {
         encoder.encodeString(formatter.format(value))
